@@ -21,7 +21,7 @@ Every number below is read from a committed run file. Nothing is estimated.
 | Runtime | 51.5 s wall time for 15 cases × 5 repeats = 75 tasks at concurrency 8, cold cache. The 50-case row is pending. | `evals/baseline.json` `summary.duration_s` |
 | Cost of one full run (15 × 5) | $0.19 | `evals/baseline.json` `summary.cost_usd_full` |
 | First judge disagreement | the judge passed a hedged reply as a confirmed refund (see [Judge calibration](#judge-calibration)) | `FACTS.md` §4.2 |
-| PyPI release | pending | |
+| PyPI release | `casegate` 0.1.0, published 2026-12-15 | [pypi.org/project/casegate](https://pypi.org/project/casegate/) |
 
 ## 30-second quick start
 
@@ -34,7 +34,7 @@ export ANTHROPIC_API_KEY=...
 make demo             # the 15-case example suite, 1 repeat, real Claude calls
 ```
 
-After the PyPI release (pending), the same run needs no install step:
+With the PyPI release, the same run needs no clone and no install step:
 
 ```bash
 uvx --from 'casegate[anthropic]' casegate run evals

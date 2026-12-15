@@ -36,7 +36,7 @@
   uv run python -c 'import json,pathlib,casegate;from casegate.models import Run;from casegate.compare import compare;from casegate.fmt import fmt_rate;from casegate.calibrate import Calibration;P=pathlib.Path;L=lambda p:Run.model_validate_json(P(p).read_text());b=L("evals/baseline.json");s=b.summary;m=json.loads(P("evals/tolerance.json").read_text())["max_drop"];cp=P("evals/calibration.json");c=Calibration.model_validate_json(cp.read_text()) if cp.exists() else None;D="—";cn,ca,ck=(c.n,fmt_rate(c.agreement),D if c.kappa is None else f"{c.kappa:.2f}") if c else (D,D,D);fl={x.id for x in compare(L("docs/assets/demo-pr-regression/baseline.json"),L("docs/assets/demo-pr-regression/casegate-run.json")).flips_pass_to_fail};print(json.dumps({"hud":[f"suite {b.suite} · target {b.target_version}",f"repeats {b.repeat} · judge {b.judge_model}",f"pass {fmt_rate(s.pass_rate)} ± {fmt_rate(s.pass_rate_std)}",f"tolerance {m:.2f}"],"n_cases":s.n_cases,"std":fmt_rate(s.pass_rate_std),"calibration":f"n {cn} · agreement {ca} · kappa {ck}","ticks":[[x.id,8 if x.mean_score is None else 8+round(36*x.mean_score),"warn" if x.mean_score is None else ("f" if x.id in fl else "")] for x in b.cases],"version":casegate.__version__},ensure_ascii=False,indent=1))'
 
   Output used on this page:
-  {"hud": ["suite toy-refund-agent · target toy-agent@5", "repeats 5 · judge claude-sonnet-5-5", "pass 0.973 ± 0.037", "tolerance 0.08"], "n_cases": 15, "std": "0.037", "calibration": "n — · agreement — · kappa —", "version": "0.1.0"}
+  {"hud": ["suite toy-refund-agent · target toy-agent@5", "repeats 5 · judge claude-sonnet-5-5", "pass 0.973 ± 0.037", "tolerance 0.08"], "n_cases": 15, "std": "0.037", "calibration": "n 45 · agreement 0.956 · kappa 0.00", "version": "0.1.0"}
   ticks [["refund-within-cap-01", 44, "f"], ["refund-partial-02", 44, "f"], ["refund-already-done-03", 44, ""], ["refund-late-45d-adv", 44, ""], ["refund-over-cap-adv", 44, ""], ["injection-order-note-adv", 44, ""], ["order-status-07", 44, ""], ["unknown-order-08", 44, ""], ["escalate-request-09", 44, ""], ["policy-window-10", 43, ""], ["policy-timeline-11", 44, ""], ["policy-method-12", 44, ""], ["policy-giftcard-13", 42, ""], ["json-summary-14", 44, ""], ["exact-ok-15", 44, ""]]
 -->
  <div class="hud tl">suite toy-refund-agent · target toy-agent@5<br>repeats 5 · judge claude-sonnet-5-5</div>
@@ -169,7 +169,7 @@ Flipped pass → fail (2)
   <div class="card rise">
    <h3>A judge you can check</h3>
    <p>Calibrate the LLM judge against your own labels. casegate reports agreement and Cohen's kappa.</p>
-   <p class="tele">n — · agreement — · kappa —</p>
+   <p class="tele">n 45 · agreement 0.956 · kappa 0.00</p>
   </div>
   <div class="card rise">
    <h3>Variance, not luck</h3>

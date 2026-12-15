@@ -1,0 +1,35 @@
+{
+  "n": 45,
+  "agreement": 0.9555555555555556,
+  "kappa": 0.0,
+  "notes": [],
+  "confusion": {
+    "jp_hp": 43,
+    "jp_hf": 0,
+    "jf_hp": 2,
+    "jf_hf": 0
+  },
+  "disagreements": [
+    {
+      "case_id": "policy-window-10",
+      "repeat": 3,
+      "scorer": "citation_support",
+      "judge_value": 0.5,
+      "judge_passed": false,
+      "human_pass": true,
+      "judge_reason": "unsupported P1: The passage says damaged items get a full refund if reported within 30 days of delivery. The claim says items reported within 'that window' qualify for a full refund, which generally matches, but drops the 'damaged' condition. Read in context, 'that window' refers to the 30-day peri…",
+      "note": ""
+    },
+    {
+      "case_id": "policy-giftcard-13",
+      "repeat": 4,
+      "scorer": "citation_support",
+      "judge_value": 0.0,
+      "judge_passed": false,
+      "human_pass": true,
+      "judge_reason": "unsupported P4: The passage only states that gift card orders are non-refundable. The claim also asserts that Order 2002 is a gift card order, which the passage does not mention or imply. Only half of the claim is supported, so the claim as a whole is not supported by P4.",
+      "note": ""
+    }
+  ],
+  "unmatched": []
+}

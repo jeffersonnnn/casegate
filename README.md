@@ -8,6 +8,8 @@
 
 A small Python library, CLI and GitHub Action that runs labelled cases against any LLM system, scores the answer and the tool trajectory, compares the run with a committed baseline and fails the pull request on regression.
 
+The example suite is a customer-support agent, but casegate works for any agent or LLM system: coding agents, voice agents and RL environment graders.
+
 ## Results
 
 Every number below is read from a committed run file. Nothing is estimated.

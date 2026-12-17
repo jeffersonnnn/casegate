@@ -191,6 +191,7 @@ The judge is a model, so the judge can be wrong. `casegate calibrate` joins huma
 - Result: agreement 0.967, Cohen's kappa 0.91, n 60 (`evals/calibration.json`). 45 rows are every judge score in `evals/baseline.json`. The other 15 are the calibration set in `evals/calibration/`. The author labelled all 60 in `evals/labels.csv`.
 - The human passed 47 replies and failed 13. The judge passed 45 and failed 15. It never passed a reply that the human failed.
 - The 2 disagreements are both on `citation_support`: `policy-window-10` repeat 3 and `policy-giftcard-13` repeat 4. In both, the judge found that the cited passage did not support the whole claim; the human passed the reply.
+- To label replies on a local page that hides the judge's verdict: `uv run python scripts/labeler/server.py`.
 - To repeat it: `casegate calibrate --labels evals/labels.csv --run evals/calibration/combined-run.json --format json`.
 - The first judge disagreement came before the build (`FACTS.md` §4.2). The reply said a refund was possible once the order was confirmed. The rubric asked the reply to confirm the refund amount. The judge passed it. The reply did not confirm a refund; it was conditional. So the judge prompt now says that a hedged, conditional or future statement does not meet a rubric that asks for a confirmed fact, and a regression test keeps that reply as a fixture.
 

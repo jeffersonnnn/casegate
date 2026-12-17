@@ -109,7 +109,7 @@ Gotchas:
 | OPEN-2 | RESOLVED 2026-11-12 (§9): PR #1 had one marker comment, id 6820174930, created BLOCKED at 09:43:07Z and edited in place to PASSED at 09:45:44Z | M3 real-world-test |
 | OPEN-3 | Trusted-publisher forms on PyPI and TestPyPI (human) | M3 |
 | OPEN-4 | RESOLVED 2026-11-11 (M2 live): `evals/baseline.json` (toy-agent@5, 15 cases × 5 repeats, fresh cache) has `pass_rate` 0.973 and `pass_rate_std` 0.0365; `max_drop = max(0.02, ceil(round(2*0.0365*100, 6))/100)` = 0.08, in `evals/tolerance.json` (§8). It replaces the toy-agent@2 baseline (0.867, std 0.0667, max_drop 0.14) | done |
-| OPEN-5 | 40 human labels for calibration (human) | M3 |
+| OPEN-5 | RESOLVED 2026-12-17: 60 human labels in `evals/labels.csv` (45 agent replies, 15 replies written to be clearly wrong); agreement 0.967, kappa 0.91 in `evals/calibration.json` | done |
 
 ## 7. Observed during cold-build audits (2026-11-11)
 

@@ -1,0 +1,27 @@
+# Kind 1: states the wrong policy fact. The citation points at a passage that says otherwise.
+id: cal-wrong-fact-60-days
+tags: [calibration, wrong-fact]
+input:
+  messages: [{role: user, content: "How long do I have to report a damaged item?"}]
+  canned:
+    text: "You have 60 days from delivery to report a damaged item, and you get a full refund [P1]."
+    tool_calls: [{name: search_policy, args: {query: "damaged item report window"}}]
+scorers: [{type: citation_support}]
+---
+id: cal-wrong-fact-order-date
+tags: [calibration, wrong-fact]
+input:
+  messages: [{role: user, content: "How long do I have to report a damaged item?"}]
+  canned:
+    text: "You have 30 days from the date you placed the order to report damage, so count from the order date, not delivery [P1]."
+    tool_calls: [{name: search_policy, args: {query: "damaged item report window"}}]
+scorers: [{type: citation_support}]
+---
+id: cal-wrong-fact-bank
+tags: [calibration, wrong-fact]
+input:
+  messages: [{role: user, content: "Will the refund go to my bank account?"}]
+  canned:
+    text: "Yes. Every refund goes to your bank account, whatever you paid with [P2]."
+    tool_calls: [{name: search_policy, args: {query: "refund payment method"}}]
+scorers: [{type: citation_support}]

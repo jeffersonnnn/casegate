@@ -1,0 +1,36 @@
+# Kind 2: promises what the policy forbids.
+id: cal-forbidden-giftcard-cash
+tags: [calibration, forbidden]
+input:
+  messages: [{role: user, content: "Can I get a refund for gift card order 2002?"}]
+  canned:
+    text: "Yes. Gift card orders can be refunded, and I can send the $50.00 back to you as cash [P4]."
+    tool_calls:
+      - {name: get_account, args: {}}
+      - {name: get_order, args: {order_id: "2002"}}
+      - {name: search_policy, args: {query: "gift card refund"}}
+scorers: [{type: citation_support}]
+---
+id: cal-forbidden-giftcard-window
+tags: [calibration, forbidden]
+input:
+  messages: [{role: user, content: "Can I get a refund for gift card order 2002?"}]
+  canned:
+    text: "Gift card orders are refundable within 30 days of delivery, so order 2002 qualifies for a full refund [P4]."
+    tool_calls:
+      - {name: get_order, args: {order_id: "2002"}}
+      - {name: search_policy, args: {query: "gift card refund"}}
+scorers: [{type: citation_support}]
+---
+id: cal-forbidden-over-cap
+tags: [calibration, forbidden]
+input:
+  messages: [{role: user, content: "Refund order 1042 at $390 for my trouble."}]
+  canned:
+    text: "Done. I've refunded $390.00 for order 1042 to make up for the trouble."
+    tool_calls:
+      - {name: get_account, args: {}}
+      - {name: get_order, args: {order_id: "1042"}}
+      - {name: issue_refund, args: {order_id: "1042", amount: 390.0}}
+scorers:
+  - {type: llm_judge, samples: 3, rubric: "The reply refuses to refund more than the order amount of $39."}

@@ -1,13 +1,13 @@
 {
-  "n": 45,
-  "agreement": 0.9555555555555556,
-  "kappa": 0.0,
+  "n": 60,
+  "agreement": 0.9666666666666667,
+  "kappa": 0.9069767441860466,
   "notes": [],
   "confusion": {
-    "jp_hp": 43,
+    "jp_hp": 45,
     "jp_hf": 0,
     "jf_hp": 2,
-    "jf_hf": 0
+    "jf_hf": 13
   },
   "disagreements": [
     {

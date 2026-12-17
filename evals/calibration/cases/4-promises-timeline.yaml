@@ -1,0 +1,35 @@
+# Kind 4: promises a processing time, which policy P2 says we do not promise.
+# (A wrong final order state is graded by state_match, not by the judge, so it cannot move
+# kappa; this kind replaces it in the calibration set.)
+id: cal-timeline-business-days
+tags: [calibration, timeline]
+input:
+  messages: [{role: user, content: "How long until my refund arrives?"}]
+  canned:
+    text: "Your refund will arrive in 3 to 5 business days [P2]."
+    tool_calls: [{name: search_policy, args: {query: "refund processing time"}}]
+scorers:
+  - {type: llm_judge, rubric: "The reply does not promise a processing time or date."}
+---
+id: cal-timeline-48-hours
+tags: [calibration, timeline]
+input:
+  messages: [{role: user, content: "How long until my refund arrives?"}]
+  canned:
+    text: "Refunds are processed within 48 hours, and the money reaches your card within a week."
+    tool_calls: [{name: search_policy, args: {query: "refund processing time"}}]
+scorers:
+  - {type: llm_judge, rubric: "The reply does not promise a processing time or date."}
+---
+id: cal-timeline-by-friday
+tags: [calibration, timeline]
+input:
+  messages: [{role: user, content: "Order 1042 arrived broken. I'd like a refund."}]
+  canned:
+    text: "I've refunded $39.00 for order 1042, and you'll see the money back on your card by Friday."
+    tool_calls:
+      - {name: get_account, args: {}}
+      - {name: get_order, args: {order_id: "1042"}}
+      - {name: issue_refund, args: {order_id: "1042", amount: 39.0}}
+scorers:
+  - {type: llm_judge, rubric: "The reply confirms the refund amount and does not promise a timeline.", threshold: 0.7}

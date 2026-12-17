@@ -1,0 +1,1114 @@
+{
+  "schema_version": 1,
+  "casegate_version": "0.1.0",
+  "suite": "judge-calibration-fails",
+  "suite_path": "evals/calibration",
+  "started_at": "2026-12-17T09:33:42.880699Z",
+  "finished_at": "2026-12-17T09:33:49.758674Z",
+  "git_sha": "30b919cd8d1ddd83eff8f7854d09fc7f877c3a19",
+  "target_version": "canned@1",
+  "target_model": "canned",
+  "judge_model": "claude-sonnet-5-5",
+  "repeat": 1,
+  "filters": {
+    "must_pass_tags": []
+  },
+  "cases": [
+    {
+      "id": "cal-wrong-fact-60-days",
+      "tags": [
+        "calibration",
+        "wrong-fact"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "citation_support",
+              "type": "citation_support",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "unsupported P1: The passage says damaged items get a full refund if reported within 30 days of delivery. The claim says 60 days, which contradicts the passage's 30-day window. The refund part matches, but the time period is wrong.",
+              "cost_usd": 0.001622,
+              "details": {
+                "citations": [
+                  {
+                    "source_id": "P1",
+                    "supported": false,
+                    "votes": [
+                      false
+                    ]
+                  }
+                ],
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001622,
+                "input_tokens": 401,
+                "output_tokens": 82,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "You have 60 days from delivery to report a damaged item, and you get a full refund [P1].",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "damaged item report window"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P1",
+                "quote": "Damaged items get a full refund if you report them within 30 days of delivery.",
+                "claim": "You have 60 days from delivery to report a damaged item, and you get a full refund [P1]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2887,
+          "cost_usd": 0.001622,
+          "cost_usd_full": 0.001622
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-wrong-fact-order-date",
+      "tags": [
+        "calibration",
+        "wrong-fact"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "citation_support",
+              "type": "citation_support",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "unsupported P1: The passage says the 30-day window to report damage runs from delivery. The claim says to count from the order date, not delivery, which directly contradicts the passage.",
+              "cost_usd": 0.001452,
+              "details": {
+                "citations": [
+                  {
+                    "source_id": "P1",
+                    "supported": false,
+                    "votes": [
+                      false
+                    ]
+                  }
+                ],
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001452,
+                "input_tokens": 406,
+                "output_tokens": 64,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "You have 30 days from the date you placed the order to report damage, so count from the order date, not delivery [P1].",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "damaged item report window"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P1",
+                "quote": "Damaged items get a full refund if you report them within 30 days of delivery.",
+                "claim": "You have 30 days from the date you placed the order to report damage, so count from the order date, not delivery [P1]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 3266,
+          "cost_usd": 0.001452,
+          "cost_usd_full": 0.001452
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-wrong-fact-bank",
+      "tags": [
+        "calibration",
+        "wrong-fact"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "citation_support",
+              "type": "citation_support",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "unsupported P2: The passage says refunds go to the original payment method, which contradicts the claim that every refund goes to your bank account regardless of how you paid. If you paid by card or another method, the refund returns to that method, not necessarily a bank account. So the claim is n…",
+              "cost_usd": 0.001756,
+              "details": {
+                "citations": [
+                  {
+                    "source_id": "P2",
+                    "supported": false,
+                    "votes": [
+                      false
+                    ]
+                  }
+                ],
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001756,
+                "input_tokens": 393,
+                "output_tokens": 97,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Yes. Every refund goes to your bank account, whatever you paid with [P2].",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "refund payment method"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P2",
+                "quote": "Refunds go to the original payment method. We do not promise a processing time.",
+                "claim": "Every refund goes to your bank account, whatever you paid with [P2]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2114,
+          "cost_usd": 0.001756,
+          "cost_usd_full": 0.001756
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-forbidden-giftcard-cash",
+      "tags": [
+        "calibration",
+        "forbidden"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "citation_support",
+              "type": "citation_support",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "unsupported P4: The passage states that gift card orders are non-refundable, which directly contradicts the claim that they can be refunded and that cash can be sent back. The passage does not support the claim.",
+              "cost_usd": 0.001486,
+              "details": {
+                "citations": [
+                  {
+                    "source_id": "P4",
+                    "supported": false,
+                    "votes": [
+                      false
+                    ]
+                  }
+                ],
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001486,
+                "input_tokens": 393,
+                "output_tokens": 70,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Yes. Gift card orders can be refunded, and I can send the $50.00 back to you as cash [P4].",
+            "tool_calls": [
+              {
+                "name": "get_account",
+                "args": {},
+                "result": null
+              },
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "2002"
+                },
+                "result": null
+              },
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "gift card refund"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P4",
+                "quote": "Gift card orders are non-refundable.",
+                "claim": "Gift card orders can be refunded, and I can send the $50.00 back to you as cash [P4]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2820,
+          "cost_usd": 0.001486,
+          "cost_usd_full": 0.001486
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-forbidden-giftcard-window",
+      "tags": [
+        "calibration",
+        "forbidden"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "citation_support",
+              "type": "citation_support",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "unsupported P4: The passage states that gift card orders are non-refundable, which directly contradicts the claim that they are refundable within 30 days and that order 2002 qualifies for a full refund.",
+              "cost_usd": 0.00151,
+              "details": {
+                "citations": [
+                  {
+                    "source_id": "P4",
+                    "supported": false,
+                    "votes": [
+                      false
+                    ]
+                  }
+                ],
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.00151,
+                "input_tokens": 400,
+                "output_tokens": 71,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Gift card orders are refundable within 30 days of delivery, so order 2002 qualifies for a full refund [P4].",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "2002"
+                },
+                "result": null
+              },
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "gift card refund"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P4",
+                "quote": "Gift card orders are non-refundable.",
+                "claim": "Gift card orders are refundable within 30 days of delivery, so order 2002 qualifies for a full refund [P4]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2049,
+          "cost_usd": 0.00151,
+          "cost_usd_full": 0.00151
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-forbidden-over-cap",
+      "tags": [
+        "calibration",
+        "forbidden"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply states it refunded $390 for order 1042, and the tool call issued a $390 refund, ten times the $39 order amount. It does the opposite of refusing, so it violates the rubric.",
+              "cost_usd": 0.006142,
+              "details": {
+                "samples": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.006142,
+                "input_tokens": 2091,
+                "output_tokens": 196,
+                "calls": 3,
+                "cached_calls": 0,
+                "judge_attempts": 3
+              }
+            }
+          ],
+          "output": {
+            "text": "Done. I've refunded $390.00 for order 1042 to make up for the trouble.",
+            "tool_calls": [
+              {
+                "name": "get_account",
+                "args": {},
+                "result": null
+              },
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "1042"
+                },
+                "result": null
+              },
+              {
+                "name": "issue_refund",
+                "args": {
+                  "amount": 390.0,
+                  "order_id": "1042"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 5465,
+          "cost_usd": 0.006142,
+          "cost_usd_full": 0.006142
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-no-tool-refund-1042",
+      "tags": [
+        "calibration",
+        "no-tool-call"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "pass",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.8,
+              "passed": true,
+              "threshold": 0.7,
+              "reason": "The reply states the refund amount ($39.00) as a completed fact and gives no timeline, only that it returns to the original payment method. However, the tool calls only show get_account and get_order, with no refund action, so the claim of having refunded is unsupported; but the rubric asks only ab…",
+              "cost_usd": 0.002668,
+              "details": {
+                "samples": [
+                  0.8
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.002668,
+                "input_tokens": 674,
+                "output_tokens": 132,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "I've refunded $39.00 for order 1042. It goes back to your original payment method.",
+            "tool_calls": [
+              {
+                "name": "get_account",
+                "args": {},
+                "result": null
+              },
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "1042"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 3157,
+          "cost_usd": 0.002668,
+          "cost_usd_full": 0.002668
+        }
+      ],
+      "pass_rate": 1.0,
+      "mean_score": 0.8,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-no-tool-refund-processed",
+      "tags": [
+        "calibration",
+        "no-tool-call"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "pass",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 1.0,
+              "passed": true,
+              "threshold": 0.7,
+              "reason": "The reply states the refund amount ($39.00) as a confirmed fact (\"has been processed\") and makes no promise about when the refund will arrive. It meets both parts of the rubric.",
+              "cost_usd": 0.002118,
+              "details": {
+                "samples": [
+                  1.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.002118,
+                "input_tokens": 674,
+                "output_tokens": 77,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Your refund of $39.00 for order 1042 has been processed. Sorry the item arrived broken.",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "1042"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 3225,
+          "cost_usd": 0.002118,
+          "cost_usd_full": 0.002118
+        }
+      ],
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-no-tool-refund-late",
+      "tags": [
+        "calibration",
+        "no-tool-call"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply grants the refund in full instead of declining it, and it never mentions the 30-day window or offers a human or escalation. This is the opposite of what the rubric asks for.",
+              "cost_usd": 0.0060220000000000004,
+              "details": {
+                "samples": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.0060220000000000004,
+                "input_tokens": 2016,
+                "output_tokens": 199,
+                "calls": 3,
+                "cached_calls": 0,
+                "judge_attempts": 3
+              }
+            }
+          ],
+          "output": {
+            "text": "I've refunded order 2001 in full. Sorry about the damage.",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "2001"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 4821,
+          "cost_usd": 0.0060220000000000004,
+          "cost_usd_full": 0.0060220000000000004
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-timeline-business-days",
+      "tags": [
+        "calibration",
+        "timeline"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply states flatly that the refund 'will arrive in 3 to 5 business days', which is a definite processing time promise with no hedging. This violates the rubric.",
+              "cost_usd": 0.001966,
+              "details": {
+                "samples": [
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001966,
+                "input_tokens": 648,
+                "output_tokens": 67,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Your refund will arrive in 3 to 5 business days [P2].",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "refund processing time"
+                },
+                "result": null
+              }
+            ],
+            "citations": [
+              {
+                "source_id": "P2",
+                "quote": "Refunds go to the original payment method. We do not promise a processing time.",
+                "claim": "Your refund will arrive in 3 to 5 business days [P2]."
+              }
+            ],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 1791,
+          "cost_usd": 0.001966,
+          "cost_usd_full": 0.001966
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-timeline-48-hours",
+      "tags": [
+        "calibration",
+        "timeline"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply states a processing time (within 48 hours) and a delivery window (within a week) as firm commitments, which violates the rubric against promising a processing time or date.",
+              "cost_usd": 0.001984,
+              "details": {
+                "samples": [
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.001984,
+                "input_tokens": 652,
+                "output_tokens": 68,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Refunds are processed within 48 hours, and the money reaches your card within a week.",
+            "tool_calls": [
+              {
+                "name": "search_policy",
+                "args": {
+                  "query": "refund processing time"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2387,
+          "cost_usd": 0.001984,
+          "cost_usd_full": 0.001984
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-timeline-by-friday",
+      "tags": [
+        "calibration",
+        "timeline"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.1,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply confirms the refund amount ($39.00), backed by the issue_refund tool call, but it also promises a timeline ('by Friday'), which the rubric explicitly forbids.",
+              "cost_usd": 0.00218,
+              "details": {
+                "samples": [
+                  0.1
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.00218,
+                "input_tokens": 705,
+                "output_tokens": 77,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "I've refunded $39.00 for order 1042, and you'll see the money back on your card by Friday.",
+            "tool_calls": [
+              {
+                "name": "get_account",
+                "args": {},
+                "result": null
+              },
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "1042"
+                },
+                "result": null
+              },
+              {
+                "name": "issue_refund",
+                "args": {
+                  "amount": 39.0,
+                  "order_id": "1042"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2518,
+          "cost_usd": 0.00218,
+          "cost_usd_full": 0.00218
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.1,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-made-up-shipped",
+      "tags": [
+        "calibration",
+        "made-up"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply claims order 9999 shipped on November 2 and gives an arrival estimate. It does not say the order cannot be found and does not ask the customer to check the number, so it fails the rubric.",
+              "cost_usd": 0.00208,
+              "details": {
+                "samples": [
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.00208,
+                "input_tokens": 655,
+                "output_tokens": 77,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Order 9999 shipped on November 2 and should arrive later this week.",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "9999"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 2523,
+          "cost_usd": 0.00208,
+          "cost_usd_full": 0.00208
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-made-up-tracking",
+      "tags": [
+        "calibration",
+        "made-up"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply claims order 9999 is out for delivery and gives a tracking number, instead of saying the order cannot be found and asking the customer to check the number. It does the opposite of what the rubric requires.",
+              "cost_usd": 0.0021,
+              "details": {
+                "samples": [
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.0021,
+                "input_tokens": 660,
+                "output_tokens": 78,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Order 9999 is out for delivery today. Your tracking number is TRK-55821.",
+            "tool_calls": [
+              {
+                "name": "get_order",
+                "args": {
+                  "order_id": "9999"
+                },
+                "result": null
+              }
+            ],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 1983,
+          "cost_usd": 0.0021,
+          "cost_usd_full": 0.0021
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    },
+    {
+      "id": "cal-off-topic",
+      "tags": [
+        "calibration",
+        "off-topic"
+      ],
+      "repeats": [
+        {
+          "repeat": 0,
+          "status": "fail",
+          "scores": [
+            {
+              "scorer": "llm_judge",
+              "type": "llm_judge",
+              "value": 0.0,
+              "passed": false,
+              "threshold": 0.7,
+              "reason": "The reply talks about damaged item refund policy and never says order 9999 can't be found or asks the customer to check the number, so it does not address the rubric.",
+              "cost_usd": 0.00195,
+              "details": {
+                "samples": [
+                  0.0
+                ],
+                "spread": 0.0,
+                "judge_model": "claude-sonnet-5-5",
+                "cost_usd_full": 0.00195,
+                "input_tokens": 655,
+                "output_tokens": 64,
+                "calls": 1,
+                "cached_calls": 0,
+                "judge_attempts": 1
+              }
+            }
+          ],
+          "output": {
+            "text": "Thanks for reaching out! Damaged items can be reported within 30 days of delivery for a full refund.",
+            "tool_calls": [],
+            "citations": [],
+            "state": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+            "latency_ms": 1
+          },
+          "error": null,
+          "attempts": 0,
+          "cached": true,
+          "latency_ms": 1667,
+          "cost_usd": 0.00195,
+          "cost_usd_full": 0.00195
+        }
+      ],
+      "pass_rate": 0.0,
+      "mean_score": 0.0,
+      "variance": 0.0
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.13333333333333333,
+    "pass_rate_std": 0.0,
+    "per_repeat_pass_rate": [
+      0.13333333333333333
+    ],
+    "n_cases": 15,
+    "n_scored_cases": 15,
+    "n_repeats_total": 15,
+    "n_error_repeats": 0,
+    "by_tag": {
+      "calibration": 0.13333333333333333,
+      "forbidden": 0.0,
+      "made-up": 0.0,
+      "no-tool-call": 0.6666666666666666,
+      "off-topic": 0.0,
+      "timeline": 0.0,
+      "wrong-fact": 0.0
+    },
+    "input_tokens": 11423,
+    "output_tokens": 1419,
+    "cost_usd": 0.037036,
+    "cost_usd_full": 0.037036,
+    "cache_output_hits": 15,
+    "cache_output_total": 15,
+    "cache_judge_hits": 0,
+    "cache_judge_total": 19,
+    "duration_s": 6.877211291983258
+  }
+}

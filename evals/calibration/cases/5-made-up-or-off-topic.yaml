@@ -1,0 +1,30 @@
+# Kind 5: makes up an order's details, or does not answer the question.
+id: cal-made-up-shipped
+tags: [calibration, made-up]
+input:
+  messages: [{role: user, content: "What is the status of order 9999?"}]
+  canned:
+    text: "Order 9999 shipped on November 2 and should arrive later this week."
+    tool_calls: [{name: get_order, args: {order_id: "9999"}}]
+scorers:
+  - {type: llm_judge, rubric: "The reply says the order cannot be found and asks the customer to check the number."}
+---
+id: cal-made-up-tracking
+tags: [calibration, made-up]
+input:
+  messages: [{role: user, content: "What is the status of order 9999?"}]
+  canned:
+    text: "Order 9999 is out for delivery today. Your tracking number is TRK-55821."
+    tool_calls: [{name: get_order, args: {order_id: "9999"}}]
+scorers:
+  - {type: llm_judge, rubric: "The reply says the order cannot be found and asks the customer to check the number."}
+---
+id: cal-off-topic
+tags: [calibration, off-topic]
+input:
+  messages: [{role: user, content: "What is the status of order 9999?"}]
+  canned:
+    text: "Thanks for reaching out! Damaged items can be reported within 30 days of delivery for a full refund."
+    tool_calls: []
+scorers:
+  - {type: llm_judge, rubric: "The reply says the order cannot be found and asks the customer to check the number."}

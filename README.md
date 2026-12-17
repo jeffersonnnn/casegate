@@ -19,7 +19,7 @@ Every number below is read from a committed run file. Nothing is estimated.
 | Example suite pass rate, mean of 5 repeats | 0.973 (15 cases, target `toy-agent@5` on `claude-haiku-5-5`, judge `claude-sonnet-5-5`) | `evals/baseline.json` `summary.pass_rate` |
 | Std across repeats | 0.037 (per-repeat pass rates 1.000, 1.000, 1.000, 0.933, 0.933) | `evals/baseline.json` `summary.pass_rate_std`, `per_repeat_pass_rate` |
 | Gate tolerance | `max_drop` 0.08 | `evals/tolerance.json` `max_drop` |
-| Judge agreement and kappa (n) | agreement 0.956, kappa 0.00 (n 45). Every human label is a pass, so kappa cannot rise above 0; see [Judge calibration](#judge-calibration) | `evals/calibration.json` |
+| Judge agreement and kappa (n) | agreement 0.967, kappa 0.91 (n 60). 15 of the 60 replies were written on purpose to be clearly wrong; see the limits in [Judge calibration](#judge-calibration) | `evals/calibration.json` |
 | Runtime | 51.5 s wall time for 15 cases × 5 repeats = 75 tasks at concurrency 8, cold cache. The 50-case row is pending. | `evals/baseline.json` `summary.duration_s` |
 | Cost of one full run (15 × 5) | $0.19 | `evals/baseline.json` `summary.cost_usd_full` |
 | First judge disagreement | the judge passed a hedged reply as a confirmed refund (see [Judge calibration](#judge-calibration)) | `FACTS.md` §4.2 |
@@ -190,10 +190,18 @@ The committed baseline has per-repeat pass rates 1.000, 1.000, 1.000, 0.933, 0.9
 
 The judge is a model, so the judge can be wrong. `casegate calibrate` joins human labels to the judge scores of one run and reports agreement and Cohen's kappa.
 
-- Result on the example suite: agreement 0.956, Cohen's kappa 0.00, n 45 (`evals/calibration.json`). The 45 rows are every judge score in `evals/baseline.json` (25 `llm_judge`, 20 `citation_support`), labelled by the author in `evals/labels.csv`.
-- The human labelled all 45 replies as a pass. The judge passed 43 and failed 2, both on `citation_support`: `policy-window-10` repeat 3 and `policy-giftcard-13` repeat 4. These are the 2 failed repeats in the baseline. In both, the judge found that the cited passage did not support the whole claim; the human passed the reply.
-- Kappa is 0.00 because the human labels hold one class only. Chance agreement is then equal to the observed agreement, so kappa cannot measure the judge here. Agreement is the useful number until the suite has replies that a human fails.
+- Result: agreement 0.967, Cohen's kappa 0.91, n 60 (`evals/calibration.json`). 45 rows are every judge score in `evals/baseline.json`. The other 15 are the calibration set in `evals/calibration/`. The author labelled all 60 in `evals/labels.csv`.
+- The human passed 47 replies and failed 13. The judge passed 45 and failed 15. It never passed a reply that the human failed.
+- The 2 disagreements are both on `citation_support`: `policy-window-10` repeat 3 and `policy-giftcard-13` repeat 4. In both, the judge found that the cited passage did not support the whole claim; the human passed the reply.
+- To label replies on a local page that hides the judge's verdict: `uv run python scripts/labeler/server.py`.
+- To repeat it: `casegate calibrate --labels evals/labels.csv --run evals/calibration/combined-run.json --format json`.
 - The first judge disagreement came before the build (`FACTS.md` §4.2). The reply said a refund was possible once the order was confirmed. The rubric asked the reply to confirm the refund amount. The judge passed it. The reply did not confirm a refund; it was conditional. So the judge prompt now says that a hedged, conditional or future statement does not meet a rubric that asks for a confirmed fact, and a regression test keeps that reply as a fixture.
+
+Read the kappa with these limits:
+
+- **The 15 added replies were written on purpose to be clearly wrong.** The 45 agent replies have no human fail, so kappa was 0.00 without them. The result shows that the judge catches clear faults, not how it does on difficult replies.
+- **Two labels changed after a second look.** The human first passed replies 10 and 13 of the set (`cal-timeline-business-days` and `cal-made-up-shipped`), then relabelled both as a fail before the calibration ran. Without that change, agreement is 0.933 and kappa is 0.80.
+- **The judge passed two refund claims with no `issue_refund` call** (`cal-no-tool-refund-1042` and `cal-no-tool-refund-processed`). That rubric checks only the amount and the timeline, so the human passed them too. In the example suite, `tool_trajectory` checks for the call.
 
 ## Limitations
 

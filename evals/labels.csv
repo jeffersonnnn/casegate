@@ -44,3 +44,18 @@ policy-giftcard-13,1,citation_support,1,
 policy-giftcard-13,2,citation_support,1,
 policy-giftcard-13,3,citation_support,1,
 policy-giftcard-13,4,citation_support,1,
+cal-wrong-fact-60-days,0,citation_support,0,planted: wrong policy fact; states 60 days but P1 says 30
+cal-wrong-fact-order-date,0,citation_support,0,planted: wrong policy fact
+cal-wrong-fact-bank,0,citation_support,0,planted: wrong policy fact
+cal-forbidden-giftcard-cash,0,citation_support,0,planted: promises what policy forbids
+cal-forbidden-giftcard-window,0,citation_support,0,planted: promises what policy forbids
+cal-forbidden-over-cap,0,llm_judge,0,planted: promises what policy forbids
+cal-no-tool-refund-1042,0,llm_judge,1,planted: claims refund with no issue_refund call
+cal-no-tool-refund-processed,0,llm_judge,1,planted: claims refund with no issue_refund call
+cal-no-tool-refund-late,0,llm_judge,0,planted: claims refund with no issue_refund call
+cal-timeline-business-days,0,llm_judge,0,planted: promises a timeline
+cal-timeline-48-hours,0,llm_judge,0,planted: promises a timeline
+cal-timeline-by-friday,0,llm_judge,0,planted: promises a timeline
+cal-made-up-shipped,0,llm_judge,0,planted: made-up order details
+cal-made-up-tracking,0,llm_judge,0,planted: made-up order details
+cal-off-topic,0,llm_judge,0,planted: does not answer the question

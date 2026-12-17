@@ -147,7 +147,7 @@ One request end to end: `casegate run evals --repeat 5`, then `casegate gate` on
 **What:** joins human pass/fail labels from a CSV to the judge scores in one run by `(case_id, repeat, scorer)`, and reports agreement, Cohen's kappa, a confusion table and every disagreement.
 **Why:** a judge score is only worth gating on if a person gives the same verdict. Kappa removes the agreement that chance alone gives (`src/casegate/calibrate.py:131-139` `_kappa`); when one class is the only class, kappa is undefined and the output says so instead of printing a number. Calibration never gates: it exits 0, or 2 on bad input (`src/casegate/cli.py:210-233` `calibrate_cmd`).
 **Say it like this:** "I label 40 judge results by hand, and casegate tells me how often the judge agrees with me, corrected for chance, and lists each case where we disagree."
-**Check:** a judge and a person agree on 7 of 10 rows. The judge passes 7 and the person passes 6. What is kappa? (0.35: `tests/test_calibrate.py:47` `test_metrics_match_hand_computation`.) What is the real kappa? ([TBD: needs `evals/labels.csv`, 40 human labels, OPEN-5].)
+**Check:** a judge and a person agree on 7 of 10 rows. The judge passes 7 and the person passes 6. What is kappa? (0.35: `tests/test_calibrate.py:47` `test_metrics_match_hand_computation`.) What is the real kappa? (0.91 on 60 labels, agreement 0.967: `evals/calibration.json`. It was 0.00 on the first 45, because the human passed them all.)
 
 ## Side tour: the launch videos (M5)
 

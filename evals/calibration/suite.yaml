@@ -1,0 +1,16 @@
+# Judge calibration set: replies written to be clearly wrong, so a human can label them FAIL
+# and `casegate calibrate` has two classes to compare. Not part of the gated suite.
+name: judge-calibration-fails
+target:
+  type: python
+  path: examples.canned_agent:run
+  version: canned@1             # bump when a canned reply changes
+  model: canned
+concurrency: 8
+threshold: 0.7
+judge:
+  provider: anthropic
+  model_env: CASEGATE_JUDGE_MODEL
+  model: claude-sonnet-5-5
+  effort: medium
+  samples: 1

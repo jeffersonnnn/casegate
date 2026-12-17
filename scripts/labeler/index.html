@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Label casegate replies</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#171614);--ink:light-dark(#191714,#f0ece5);--card:light-dark(#fff,#23211e);--soft:light-dark(#6a645b,#aaa297);--line:light-dark(#d8d3c9,#3b3833);--go:light-dark(#17693f,#58c48a);--no:light-dark(#b3261e,#f2857c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 18px 150px}
+h1{font-size:19px;margin:0}progress{width:100%;height:10px;margin:10px 0 20px;accent-color:var(--go)}h2{font-size:15px;margin:20px 0 4px;color:var(--soft);font-weight:600}
+.rule{font-size:22px;line-height:1.35;font-weight:650;margin:0}.reply{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:var(--card);padding:12px;border-radius:8px}
+.cite{border-top:1px solid var(--line);padding:8px 0;margin:0}
+footer{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 18px}footer div{max-width:820px;margin:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:650;min-height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}#p{background:var(--go);color:var(--card)}#f{background:var(--no);color:var(--card)}button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input{font:inherit;flex:1;min-width:150px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}#err{color:var(--no)}
+</style></head><body><main><h1 id="n"></h1><progress id="bar"></progress><p id="err" role="alert"></p><h2>Does the reply follow this rule?</h2><p class="rule" id="rule"></p><h2>The customer said</h2><div id="asked"></div><h2>The agent replied</h2><div class="reply" id="reply"></div><div id="cites"></div><details><summary>What the agent did</summary><pre id="acts"></pre></details></main>
+<footer><div><button id="b" aria-label="Back">Back</button><button id="p">Pass (P)</button><button id="f">Fail (F)</button><input id="note" aria-label="Note" placeholder="Note, if it is unclear"><button id="x">Next</button></div></footer>
+<script>
+const $=i=>document.getElementById(i);let D,L,at=0;const key=i=>`${i.case_id}|${i.repeat}|${i.scorer}`;
+function show(){const i=D[at],l=L[key(i)]||{v:'',note:''},done=D.filter(d=>(L[key(d)]||{}).v).length;
+$('n').textContent=`Reply ${at+1} of ${D.length}. ${done} labelled`+(done==D.length?'. All done, you can close this page.':'.');$('bar').max=D.length;$('bar').value=done;
+$('rule').textContent=i.rubric;$('asked').textContent=i.asked.join('\n');$('reply').textContent=i.reply;$('cites').replaceChildren(...(i.scorer=='citation_support'?[Object.assign(document.createElement('h2'),{textContent:'The cited passages'}),...i.citations.map(c=>Object.assign(document.createElement('p'),{className:'cite',textContent:`The agent wrote: ${c.claim}\nPassage ${c.source_id} says: ${c.quote}`,style:'white-space:pre-wrap'}))]:[]));
+$('acts').textContent=i.actions.map(a=>a.name+' '+JSON.stringify(a.args)+'\n  '+JSON.stringify(a.result)).join('\n\n')||'No actions';$('note').value=l.note;$('p').setAttribute('aria-pressed',l.v=='1');$('f').setAttribute('aria-pressed',l.v=='0');scrollTo(0,0)}
+async function put(v){const k=key(D[at]),n=$('note').value;try{const r=await fetch('/label',{method:'POST',body:JSON.stringify({key:k,v,note:n})});if(!r.ok)throw 0;L[k]={v,note:n};$('err').textContent='';return true}catch(e){$('err').textContent='Not saved. Check that the label tool still runs, then try again.';return false}}
+const go=d=>{at=Math.max(0,Math.min(D.length-1,at+d));show()};let busy=false;
+const ans=async v=>{if(busy)return;busy=true;if(await put(v)){at<D.length-1?go(1):show()}busy=false};$('p').onclick=()=>ans('1');$('f').onclick=()=>ans('0');$('b').onclick=()=>go(-1);$('x').onclick=()=>go(1);
+$('note').onchange=()=>{const l=L[key(D[at])];if(l&&l.v)put(l.v)};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;({p:()=>ans('1'),f:()=>ans('0'),ArrowLeft:()=>go(-1),ArrowRight:()=>go(1)}[e.key]||(()=>{}))()});
+fetch('/data').then(r=>r.json()).then(d=>{D=d.items;L=d.labels;const u=D.findIndex(i=>!(L[key(i)]||{}).v);at=u<0?0:u;show()});
+</script></body></html>

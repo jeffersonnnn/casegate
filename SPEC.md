@@ -58,6 +58,10 @@ casegate/                         (repo root = ~/Desktop/new-portfolio/evals)
   examples/toy_agent/{__init__.py,agent.py,store.py,policy.md,prompt.md}   (§16)
   evals/suite.yaml  evals/cases/NN-<id>.yaml  evals/baseline.json  evals/labels.csv   (§16)
   evals/tolerance.json  evals/calibration.json   (§16.3)
+  evals/calibration/{suite.yaml,cases/*.yaml,fails-run.json,combined-run.json}   judge calibration set (§16.3)
+  examples/canned_agent.py        replays the replies in evals/calibration (§16.3)
+  scripts/merge_runs.py           joins run files for calibrate (§16.3)
+  scripts/labeler/{server.py,index.html}   local page to label replies; hides the judge verdict (§16.3)
   tests/  tests/__init__.py  tests/conftest.py  tests/fixtures/  tests/fixtures/runs/make_runs.py  tests/golden/   (§17)
   action.yml                      reusable composite Action (§18)
   .github/workflows/{ci.yml,eval-gate.yml,release.yml,pages.yml}
@@ -1021,7 +1025,7 @@ class Calibration(BaseModel):
 - `--format text` renders the same content as rich tables (§14).
 - `--format json` prints `Calibration.model_dump_json(indent=2)`. Exit 0 (2 on input error). Calibration never gates.
 
-The committed `evals/labels.csv` holds the human labels for the published number (OPEN-5, human step). `evals/calibration.json` holds the JSON output for it (§16.3).
+The committed `evals/labels.csv` holds the human labels for the published number (OPEN-5, resolved 2026-12-17). `evals/calibration.json` holds the JSON output for it, from the joined run `evals/calibration/combined-run.json` (§16.3).
 
 ---
 ## 13. Prices (`prices.py`)
@@ -1327,7 +1331,7 @@ scorers: [{type: exact}]
 - `evals/baseline.json` = the M2 run with `--repeat 5` on `main`, committed. It is made on a fresh cache, not with `--no-cache` (so the M2 re-run check can hit it): `CASEGATE_CACHE_DIR=$(mktemp -d) uv run casegate run evals --repeat 5 --out evals/baseline.json`, then the re-run check uses the same `CASEGATE_CACHE_DIR`. The Makefile `baseline` target uses the same command (§19).
 - Baseline acceptance: a baseline is accepted only when `summary.n_error_repeats == 0` and every case tagged `adversarial` has `pass_rate` 1.0. When it fails, fix `prompt.md` (never the adversarial case or its rubric), bump `target.version`, and make the baseline again. Stop and report needs_human when M2 spend reaches $2. Before the commit, `casegate gate --baseline evals/baseline.json --run evals/baseline.json` must exit 0.
 - Tolerance (ADR 0006): computed from the committed `evals/baseline.json` file (not from a separate run), `max_drop = max(0.02, math.ceil(round(2 * pass_rate_std * 100, 6)) / 100)` (the `round` removes float noise: without it std 0.035 gives 0.08, FACTS §7). M2 writes `evals/tolerance.json` = `{"pass_rate_std": <summary.pass_rate_std of evals/baseline.json>, "max_drop": <value>, "method": "max(0.02, ceil(round(2*std*100, 6))/100)", "source": "evals/baseline.json"}`. Recorded in README and copied as a literal into `eval-gate.yml` `max-drop` (§18.3). OPEN-4 until measured.
-- `evals/labels.csv`: 40 rows labelled by the human from `casegate calibrate --template` (OPEN-5). M3 then writes `evals/calibration.json` = the output of `casegate calibrate --labels evals/labels.csv --run evals/baseline.json --format json`.
+- `evals/labels.csv`: 60 rows labelled by the human (OPEN-5). 45 are every judge score in `evals/baseline.json`; 15 are the `cal-` cases of `evals/calibration/`. `evals/calibration.json` = the output of `casegate calibrate --labels evals/labels.csv --run evals/calibration/combined-run.json --format json`. Amendment (2026-12-17): the first 45 labels were all a pass, so kappa was 0.00. The 15 `cal-` replies are written on purpose to be clearly wrong; they are their own suite, so the gate never runs them. To grade them again: `casegate run evals/calibration --repeat 1 --out evals/calibration/fails-run.json`, then `python scripts/merge_runs.py evals/baseline.json evals/calibration/fails-run.json --out evals/calibration/combined-run.json`. A new `evals/baseline.json` also needs the merge and new labels. To label: `uv run python scripts/labeler/server.py`, then open http://localhost:8766.
 - Every published number (README, site, videos) is read from these files: pass rate, std, judge_model, target_version and repeat from `evals/baseline.json`; max_drop from `evals/tolerance.json`; n, agreement and kappa from `evals/calibration.json`; the demo PR numbers (tick-row flips, the gate panel, the PR comment in the videos) come from `docs/assets/demo-pr-regression/baseline.json` and `casegate-run.json` (docs/DESIGN.md §8).
 
 ---
@@ -1494,7 +1498,7 @@ One-command run:
 | OPEN-2 | Real sticky comment created and edited by `GITHUB_TOKEN` | M3 real-world-test |
 | OPEN-3 | PyPI/TestPyPI pending publishers + GitHub environments (human) | M3, before the first tag |
 | OPEN-4 | Measured tolerance | M2 |
-| OPEN-5 | 40 human labels (human) | M3 |
+| OPEN-5 | RESOLVED 2026-12-17: 60 human labels (§16.3) | done |
 | OPEN-6 | OpenAI prices in §13 | M2 (or drop the rows) |
 | OPEN-7 | `ANTHROPIC_API_KEY` repo secret (human adds it in GitHub settings, or the user says yes to `gh secret set` from `.env`) | M3 |
 | OPEN-8 | Public repo creation and push (user yes) | M3 |

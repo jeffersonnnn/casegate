@@ -1,0 +1,16 @@
+# A real agent bug as a case: OpenAI Agents SDK issue 6475. Not part of the gated suite.
+# https://github.com/openai/openai-agents-python/issues/6475
+# Expected: FAIL on openai-agents 0.26.2, PASS on 0.27.0. No judge, no API key, no cost.
+#
+#   uv run --with openai-agents==0.26.2 casegate run evals/agents_sdk_approvals --no-cache
+#   uv run --with openai-agents==0.27.0 casegate run evals/agents_sdk_approvals --no-cache
+#
+# Always pass --no-cache: the SDK version is not in the cache key, so a cached output from one
+# version would be reused for the other.
+name: agents-sdk-approvals
+target:
+  type: python
+  path: examples.agents_sdk_approvals:run
+  version: agents-sdk-approvals@1  # bump when the target code changes
+  model: scripted
+concurrency: 8

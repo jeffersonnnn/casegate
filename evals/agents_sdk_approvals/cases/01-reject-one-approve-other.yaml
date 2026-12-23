@@ -1,0 +1,17 @@
+# The child asks for approval on alpha and beta. Reject alpha, resume, then approve beta.
+id: reject-one-approve-other-6475
+tags: [approvals, agent-as-tool, regression]
+input:
+  issue: https://github.com/openai/openai-agents-python/issues/6475
+  decisions: {alpha: reject, beta: approve}
+expected:
+  tools: [beta]
+  tools_forbidden: [alpha]
+  state:
+    pending: [[alpha, beta], [beta], []]  # what waits for approval after each step
+    finished: true
+    error: none
+scorers:
+  - type: tool_trajectory
+    mode: exact                           # beta runs exactly once
+  - type: state_match

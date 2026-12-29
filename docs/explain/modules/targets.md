@@ -22,4 +22,4 @@ A missing module, a missing attribute, a sync function and a module that raises 
 Check that a Python target accepts one positional argument with `inspect.signature`, so a wrong signature is a load error, not a run error. Cost: about 5 lines and one test.
 
 ## 10-minute version
-`build_target` does no network I/O, so the loader can call it only to validate (`src/casegate/loader.py:146`). The runner calls it again and owns the result, so it also closes it (`src/casegate/runner.py:83-99`). Tests pass their own `ScriptedTarget` through `run_suite(target=...)`, and the runner then does not close it.
+`build_target` does no network I/O, so the loader can call it only to validate (`src/casegate/loader.py:146`). The runner calls it again and owns the result, so it also closes it (`src/casegate/runner.py:102-118`). Tests pass their own `ScriptedTarget` through `run_suite(target=...)`, and the runner then does not close it.

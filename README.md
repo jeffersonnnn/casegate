@@ -176,6 +176,10 @@ The comment on the demo pull request, after the push that removed the lookup rul
 
 ![casegate gate comment on a pull request: BLOCKED](docs/assets/pr-comment-blocked.png)
 
+### Keys in run data
+
+GitHub masks secrets in job logs, but not in artifacts or PR comments. So casegate replaces key values with `[redacted:NAME]` before it caches, scores or saves anything (ADR 0009). When an agent prints a key, that repeat is an error named `SecretLeak`, and the default `--max-errors 0` blocks the pull request. It finds exact values of variables named like a secret, the judge key and the target's auth headers. It does not find a key that the agent encodes first.
+
 ## How the tolerance was chosen
 
 With 15 cases, one flipped case moves the pass rate of one repeat by 0.067. A fixed limit of 0.03 blocks on noise. So the tolerance is measured (ADR 0006):

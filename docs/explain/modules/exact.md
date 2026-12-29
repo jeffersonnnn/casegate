@@ -21,4 +21,4 @@ Fuzzy matching (edit distance) accepts near misses, but its threshold is hard to
 Show a short diff in the reason instead of the full expected and actual text. Cost: about 10 lines with `difflib`.
 
 ## 10-minute version
-`check` and `score` share `resolve_answers`, so a case that loads can always score (`src/casegate/scorers/exact.py:48-49`). `score` raises `ValueError` only when it is built without `check`; the runner turns that into an `error` (`src/casegate/runner.py:176-178`).
+`check` and `score` share `resolve_answers`, so a case that loads can always score (`src/casegate/scorers/exact.py:48-49`). `score` raises `ValueError` only when it is built without `check`; the runner turns that into an `error` (`src/casegate/runner.py:194-196`).

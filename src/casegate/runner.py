@@ -14,12 +14,14 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 from casegate import __version__
 from casegate.cache import Cache
 from casegate.errors import RetriesExhausted, SuiteError
 from casegate.judge import JudgeClient
 from casegate.models import Case, Output, RepeatResult, Run, Score, Status, Suite
+from casegate.redact import Redactor
 from casegate.retry import with_retries
 from casegate.scorers import ScoreContext, Scorer, build_scorers
 from casegate.stats import aggregate, case_status, sum_costs
@@ -36,9 +38,26 @@ class ProgressEvent:
     cached: bool
 
 
-def _describe(exc: BaseException) -> str:
+def _describe(exc: BaseException, suite: Suite) -> str:
     last = exc.last if isinstance(exc, RetriesExhausted) else exc
-    return f"{type(last).__name__}: {last}"
+    # HTTP errors can quote the request headers, and this text goes into the run file.
+    return Redactor.from_env(suite).text(f"{type(last).__name__}: {last}")
+
+
+def _leak_error(output: Output, suite: Suite) -> tuple[Output, str | None]:
+    """The output without key values, and an error that names the keys when it held any."""
+    # Read per call: the target can load its own .env file on the first run.
+    redactor = Redactor.from_env(suite)
+    clean = redactor.output(output)
+    if not redactor.found:
+        return clean, None
+    return clean, f"SecretLeak: target output held the value of {', '.join(sorted(redactor.found))}"
+
+
+def _check_cached(v: dict[str, Any], suite: Suite) -> None:
+    # An entry written before redaction existed can hold a key; a miss runs the target again.
+    if _leak_error(Output.model_validate(v["output"]), suite)[1] is not None:
+        raise ValueError("outputs cache: the entry holds a key")
 
 
 def git_sha() -> str | None:
@@ -145,9 +164,7 @@ async def _run_repeat(
         "repeat": k,
     }
     if ctx.cache is not None:
-        hit = ctx.cache.get(
-            "outputs", key_obj, validate=lambda v: Output.model_validate(v["output"])
-        )
+        hit = ctx.cache.get("outputs", key_obj, validate=lambda v: _check_cached(v, suite))
         if hit is not None:
             output, attempts, cached = Output.model_validate(hit["output"]), 0, True
     if output is None:
@@ -157,24 +174,25 @@ async def _run_repeat(
                 lambda: target.run(case.input, case_id=case.id), suite.retries, ctx.sleep
             )
         except RetriesExhausted as exc:
-            error, attempts = _describe(exc), exc.attempts
+            error, attempts = _describe(exc, suite), exc.attempts
         except Exception as exc:
-            error, attempts = _describe(exc), getattr(exc, "casegate_attempts", 1)
+            error, attempts = _describe(exc, suite), getattr(exc, "casegate_attempts", 1)
         else:
             if got.latency_ms == 0:
                 ms = int((time.perf_counter() - t_call) * 1000)
                 got = got.model_copy(update={"latency_ms": ms})
-            if ctx.cache is not None:
+            output, error = _leak_error(got, suite)
+            if ctx.cache is not None and error is None:
                 ctx.cache.put("outputs", key_obj, {"output": got.model_dump(mode="json")})
-            output = got
 
     scores: list[Score] = []
-    if output is not None:
+    # A leaked key is an error, not a score: `not_contains` would pass on the redacted text.
+    if output is not None and error is None:
         for scorer in scorers:
             try:
                 scores.append(await scorer.score(case, output, ctx))
             except Exception as exc:  # the scores so far stay in the result
-                error = f"scorer {scorer.name}: {_describe(exc)}"
+                error = f"scorer {scorer.name}: {_describe(exc, suite)}"
                 break
 
     status: Status = "error" if error else ("pass" if all(s.passed for s in scores) else "fail")

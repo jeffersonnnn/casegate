@@ -45,23 +45,23 @@ One request end to end: `casegate run evals --repeat 5`, then `casegate gate` on
 **Check:** why does `HttpTarget` open its HTTP client on the first call and not in `__init__`?
 
 ### Stop 4: the runner fans out (case × repeat, semaphore)
-`src/casegate/runner.py:81-99` `semaphore`
+`src/casegate/runner.py:100-118` `semaphore`
 **What:** `run_suite` makes one task per (case, repeat), all gathered at once, and an `asyncio.Semaphore` lets at most C of them run.
-**Why:** C bounds all model work in flight, target and (from M2) judge calls in the same slot, so a big suite cannot flood a rate limit (`src/casegate/runner.py:81`). The runner closes a target only when it built it (`src/casegate/runner.py:83-99`).
+**Why:** C bounds all model work in flight, target and (from M2) judge calls in the same slot, so a big suite cannot flood a rate limit (`src/casegate/runner.py:100`). The runner closes a target only when it built it (`src/casegate/runner.py:102-118`).
 **Say it like this:** "Every case-repeat pair is one task; a semaphore of size C caps how many talk to a model at once."
 **Check:** why is the judge call inside the same semaphore slot as the target call?
 
 ### Stop 5: retries and errors
 `src/casegate/retry.py:62-88` `with_retries`
 **What:** one loop calls the target (or judge) up to 4 times, waits the server's `retry-after` hint capped at 30 s or a backoff of 1, 2, 4 s plus jitter, and returns the value with the try count.
-**Why:** rate limits and overload pass; a run should not report them as errors, and an error is still not a fail when tries run out (`docs/adr/0003-errors-are-not-failures.md`). The runner calls it for every target call at `src/casegate/runner.py:156-162` `with_retries`.
+**Why:** rate limits and overload pass; a run should not report them as errors, and an error is still not a fail when tries run out (`docs/adr/0003-errors-are-not-failures.md`). The runner calls it for every target call at `src/casegate/runner.py:173-179` `with_retries`.
 **Say it like this:** "Transient API faults get a capped, jittered retry, and the run file records how many tries each repeat took."
 **Check:** why does the loop catch `Exception` and not `BaseException`?
 
 ### Stop 6: the output cache
-`src/casegate/runner.py:140-152` `key_obj`
+`src/casegate/runner.py:159-169` `key_obj`
 **What:** before calling the target, the runner builds a key from the case input, target version, target model and repeat index, and reads `outputs/` in the disk cache; a valid hit skips the target call and costs 0.
-**Why:** a rubric or scorer change then re-scores old outputs without re-running the agent (`docs/adr/0005-two-caches.md`). The repeat index keeps 5 real samples for `--repeat 5`. A corrupt or invalid entry is a miss (`src/casegate/cache.py:61-65`), and an error is never stored (`src/casegate/runner.py:167-168`).
+**Why:** a rubric or scorer change then re-scores old outputs without re-running the agent (`docs/adr/0005-two-caches.md`). The repeat index keeps 5 real samples for `--repeat 5`. A corrupt or invalid entry is a miss (`src/casegate/cache.py:61-65`), and an error is never stored (`src/casegate/runner.py:184-186`).
 **Say it like this:** "Outputs are cached by what went in and which build of the agent made them; bump the target version and every output is stale."
 **Check:** a re-run of the 15 × 5 baseline on the same cache folder: how many target calls, and what cost? (FACTS.md §8: 75/75 output hits, $0.0000)
 
@@ -89,7 +89,7 @@ One request end to end: `casegate run evals --repeat 5`, then `casegate gate` on
 ### Stop 10: the LLM judge with samples and median
 `src/casegate/scorers/llm_judge.py:178-196` `score`
 **What:** builds one fixed prompt (rubric, conversation, reply, tool calls), calls the judge k times through `cached_grade`, takes the median score, and uses the reasoning of the sample closest to the median as the reason.
-**Why:** temperature cannot be set on the Anthropic API (`docs/adr/0004-judge-client-two-adapters.md`), so stability comes from a strict prompt with anchors and a hedging rule (`src/casegate/scorers/llm_judge.py:24-42` `JUDGE_SYSTEM`), k samples and the median. The cache key is the whole request plus the sample index (`src/casegate/judge.py:100-111`).
+**Why:** temperature cannot be set on the Anthropic API (`docs/adr/0004-judge-client-two-adapters.md`), so stability comes from a strict prompt with anchors and a hedging rule (`src/casegate/scorers/llm_judge.py:24-42` `JUDGE_SYSTEM`), k samples and the median. The cache key is the whole request plus the sample index (`src/casegate/judge.py:101-112`).
 **Say it like this:** "The judge is a noisy instrument, so I fix its prompt, take the median of k samples and report the spread."
 **Check:** a rubric changes by one word: what is re-run, and what is not?
 

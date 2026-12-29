@@ -45,6 +45,7 @@ casegate/                         (repo root = ~/Desktop/new-portfolio/evals)
   src/casegate/judge.py           Verdict, CitationVerdict, JudgeClient protocol + AnthropicJudge + OpenAICompatJudge + FakeJudge + cached_grade (§6)
   src/casegate/prices.py          price table + cost() (§13)
   src/casegate/retry.py           retry/backoff + error classification (§7.3)
+  src/casegate/redact.py          key redaction for run data (§7.2, ADR 0009)
   src/casegate/cache.py           content-addressed disk cache (§8)
   src/casegate/runner.py          async runner, repeats, aggregation (§7)
   src/casegate/report.py          Markdown report (§9)
@@ -694,11 +695,12 @@ class ProgressEvent:
 ### 7.2 Flow per (case, repeat) task
 
 1. `async with semaphore` (one semaphore for target calls; judge calls inside scoring share the same slot, so concurrency bounds total in-flight model work).
-2. Output: cache lookup (§8, `validate=lambda v: Output.model_validate(v["output"])`). On a hit: `output` = the stored Output unchanged (it keeps the original `latency_ms` and `cost_usd`), `attempts = 0`, `cached = True`. On a miss, call the target through the retry wrapper; measure wall-clock ms; if `output.latency_ms == 0` set it; `attempts` = target attempts. Write to cache only on success.
-3. Score: run the case's scorers sequentially in config order. Judge calls go through `cached_grade` (§6), which uses the judge cache and the retry wrapper. A scorer exception after retries → repeat `error` with `error = "scorer <name>: <ExcType>: <msg>"`; if the scorer raised `RetriesExhausted`, format from `exc.last`: `scorer <name>: <type(exc.last).__name__>: <exc.last>`. Scores computed so far are kept.
-4. Status: `error` if target or any scorer failed; else `pass` if all scores passed; else `fail`.
-5. `RepeatResult.latency_ms` = this run's wall clock for the whole task, scoring included. Costs per §2.
-6. Call `progress(ProgressEvent(case_id, repeat, status, cached))` from inside the task, after the RepeatResult is built (when `progress` is not None).
+2. Output: cache lookup (§8; `validate` checks the Output model and that the entry holds no key, step 3). On a hit: `output` = the stored Output unchanged (it keeps the original `latency_ms` and `cost_usd`), `attempts = 0`, `cached = True`. On a miss, call the target through the retry wrapper; measure wall-clock ms; if `output.latency_ms == 0` set it; `attempts` = target attempts. Write to cache only on success, after step 3.
+3. Redact (`redact.py`, ADR 0009): replace each known secret value with `[redacted:<NAME>]` in every `error` string and in the Output. When the Output held one, the repeat is an `error` with `error = "SecretLeak: target output held the value of <NAMES>"` (sorted, joined by `, `); the redacted Output is kept, no scorer runs and nothing is cached.
+4. Score: run the case's scorers sequentially in config order. Judge calls go through `cached_grade` (§6), which uses the judge cache and the retry wrapper. A scorer exception after retries → repeat `error` with `error = "scorer <name>: <ExcType>: <msg>"`; if the scorer raised `RetriesExhausted`, format from `exc.last`: `scorer <name>: <type(exc.last).__name__>: <exc.last>`. Scores computed so far are kept.
+5. Status: `error` if target or any scorer failed; else `pass` if all scores passed; else `fail`.
+6. `RepeatResult.latency_ms` = this run's wall clock for the whole task, scoring included. Costs per §2.
+7. Call `progress(ProgressEvent(case_id, repeat, status, cached))` from inside the task, after the RepeatResult is built (when `progress` is not None).
 
 All tasks are created up front and gathered; results are placed back in suite order. A `KeyboardInterrupt` cancels tasks and writes nothing.
 
@@ -772,7 +774,7 @@ class Cache:
     lookups: dict[str, int]
 ```
 
-- `get` increments `lookups[ns]` always. It returns None (and counts no hit) when the file is missing, unreadable or not JSON, or when `validate` is given and raises any `Exception`; otherwise it counts a hit and returns the value. Callers pass `validate=lambda v: schema.model_validate(v["parsed"])` (judge, §6) and `validate=lambda v: Output.model_validate(v["output"])` (outputs, §7.2).
+- `get` increments `lookups[ns]` always. It returns None (and counts no hit) when the file is missing, unreadable or not JSON, or when `validate` is given and raises any `Exception`; otherwise it counts a hit and returns the value. Callers pass `validate=lambda v: schema.model_validate(v["parsed"])` (judge, §6) and the runner's `_check_cached` (outputs, §7.2).
 - Root: `<cwd>/.casegate/cache/` (override `CASEGATE_CACHE_DIR`). Namespaces `outputs/` and `judge/`.
 - Key: `sha256(canonical_json(obj))` where `canonical_json = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)`. File: `<ns>/<key[:2]>/<key>.json`.
 - Output key object: `{"v": 1, "input": case.input, "target_version": ..., "target_model": ..., "repeat": k}`. Case id, tags, expected and scorers are NOT in the key (editing a scorer never re-runs the target).

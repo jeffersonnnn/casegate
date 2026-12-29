@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict
 from casegate.errors import JudgeError, SuiteError
 from casegate.models import JudgeConfig
 from casegate.prices import cost
+from casegate.redact import judge_key_env
 from casegate.retry import with_retries
 
 if TYPE_CHECKING:
@@ -147,7 +148,7 @@ class AnthropicJudge:
                 import anthropic
             except ImportError as exc:
                 raise SuiteError("pip install 'casegate[anthropic]'") from exc
-            name = cfg.api_key_env or "ANTHROPIC_API_KEY"
+            name = judge_key_env(cfg)
             key = os.environ.get(name)
             if not key:  # never let the SDK fall back to another variable
                 raise SuiteError(f"{name} is not set")

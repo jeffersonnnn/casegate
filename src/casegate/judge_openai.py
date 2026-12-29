@@ -17,6 +17,7 @@ from casegate.errors import HttpStatusRetryable, JudgeError, SuiteError
 from casegate.judge import JudgeResult, T
 from casegate.models import JudgeConfig
 from casegate.prices import cost
+from casegate.redact import judge_key_env
 
 
 class OpenAICompatJudge:
@@ -26,7 +27,7 @@ class OpenAICompatJudge:
 
     def __init__(self, cfg: JudgeConfig, client: httpx.AsyncClient | None = None) -> None:
         self.cfg = cfg
-        name = cfg.api_key_env or "OPENAI_API_KEY"
+        name = judge_key_env(cfg)
         key = os.environ.get(name)
         if not key:
             raise SuiteError(f"{name} is not set")

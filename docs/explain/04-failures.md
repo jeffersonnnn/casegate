@@ -9,7 +9,7 @@
 **Guarded by:** `tests/scorers/test_llm_judge_prompt.py:31` `test_system_prompt_has_the_hedging_rule_and_the_anchors`, and the live check `tests/scorers/test_llm_judge_prompt.py:138` `test_live_judge_scores_the_lenient_reply_at_most_half`.
 
 ### 2026-11-11: temperature 0 was not available
-**Situation:** the brief asked for a judge at temperature 0 (`scripts/derisk_claude.py:55-57`). **Task:** make judge scores stable. **Action:** the call failed in the SDK with a TypeError; the design changed to structured output, a strict prompt, median-of-k samples and calibration (ADR 0004 amendment). The Anthropic adapter sends no sampling field (`src/casegate/judge.py:161-168`). **Result:** judge variance is measured and reported instead of assumed away: the baseline std across repeats is 0.037 (`evals/baseline.json` `summary.pass_rate_std`; it was 0.067 on toy-agent@2, `docs/assets/runs/baseline-toy-agent@2.json`).
+**Situation:** the brief asked for a judge at temperature 0 (`scripts/derisk_claude.py:55-57`). **Task:** make judge scores stable. **Action:** the call failed in the SDK with a TypeError; the design changed to structured output, a strict prompt, median-of-k samples and calibration (ADR 0004 amendment). The Anthropic adapter sends no sampling field (`src/casegate/judge.py:162-169`). **Result:** judge variance is measured and reported instead of assumed away: the baseline std across repeats is 0.037 (`evals/baseline.json` `summary.pass_rate_std`; it was 0.067 on toy-agent@2, `docs/assets/runs/baseline-toy-agent@2.json`).
 **Guarded by:** `tests/test_judge.py:94` `test_anthropic_request_shape_has_no_sampling_fields`.
 
 ### 2026-11-11: the first 5-repeat baseline was replaced

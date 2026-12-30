@@ -23,7 +23,7 @@ Every number below is read from a committed run file. Nothing is estimated.
 | Runtime | 51.5 s wall time for 15 cases × 5 repeats = 75 tasks at concurrency 8, cold cache. The 50-case row is pending. | `evals/baseline.json` `summary.duration_s` |
 | Cost of one full run (15 × 5) | $0.19 | `evals/baseline.json` `summary.cost_usd_full` |
 | First judge disagreement | the judge passed a hedged reply as a confirmed refund (see [Judge calibration](#judge-calibration)) | `FACTS.md` §4.2 |
-| PyPI release | `casegate` 0.1.0, published 2026-12-15 | [pypi.org/project/casegate](https://pypi.org/project/casegate/) |
+| PyPI release | `casegate` 0.1.1 | [pypi.org/project/casegate](https://pypi.org/project/casegate/) |
 
 ## 30-second quick start
 
@@ -161,10 +161,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jeffersonnnn/casegate@v0.1.0
+      - uses: jeffersonnnn/casegate@v0.1.1
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-          casegate-source: 'casegate[anthropic]==0.1.0'
+          casegate-source: 'casegate[anthropic]==0.1.1'
           repeat: 5
           max-drop: '0.08'
           must-pass-tag: adversarial

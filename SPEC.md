@@ -20,7 +20,7 @@ Spec version: 4 (2026-11-11, cold-build audit rounds 1, 2 and 3 applied; see `do
 | Optional extra | `anthropic = ["anthropic>=2.8,<3"]` ; `all = ["casegate[anthropic]"]` |
 | Dev group (`[dependency-groups] dev`) | `pytest>=8`, `pytest-asyncio>=0.24`, `pytest-cov>=5`, `respx>=0.21`, `ruff>=0.7`, `mypy>=1.13`, `types-PyYAML`, `types-jsonschema` (jsonschema ships no `py.typed`, FACTS §7), `anthropic>=2.8,<3` |
 | Entry point | `[project.scripts] casegate = "casegate.cli:app"` |
-| Version | `casegate/__init__.py`: `__version__ = "0.1.0"`; hatch reads it (`[tool.hatch.version] path`). `casegate --version` prints `0.1.0` alone on one line and exits 0. |
+| Version | `casegate/__init__.py`: `__version__ = "0.1.1"`; hatch reads it (`[tool.hatch.version] path`). `casegate --version` prints `0.1.1` alone on one line and exits 0. |
 | Lint | `ruff check` + `ruff format --check`, rules `E,F,I,UP,B,SIM,RUF`. `[tool.ruff] line-length = 100`, `target-version = "py311"`, `extend-exclude = ["docs/design/options", "scripts"]` (the kit scripts fail these rules, FACTS §7). Run with no path arguments.. Also `[tool.ruff.lint.flake8-bugbear] extend-immutable-calls = ["typer.Option", "typer.Argument"]` (observed: a list-typed `typer.Option` default fails B008 without it; cli.py keeps the `x: T = typer.Option(...)` style). |
 | Types | `mypy --strict src/casegate`. `[tool.mypy] strict = true`, `plugins = ["pydantic.mypy"]`, `files = ["src/casegate"]`. Every pydantic `Field` default is written as a keyword (`Field(default=1, ge=1)`): a positional default is not seen by mypy without the plugin (FACTS §7). Only `src/casegate` is type-checked; `examples/`, `tests/` and `scripts/` are not (they still pass ruff, except `scripts/`). |
 | Tests | `pytest -q --cov=casegate --cov-fail-under=85`. `[tool.pytest.ini_options] pythonpath = ["."]`, `asyncio_mode = "auto"`, `testpaths = ["tests"]` (`pythonpath` lets tests import `examples.toy_agent`). `[tool.coverage.report] exclude_also = ["raise NotImplementedError", "if TYPE_CHECKING:"]`. Empty `tests/__init__.py`, `tests/fixtures/__init__.py` and `tests/fixtures/suite_fake/__init__.py` make `tests.fixtures.suite_fake.target:run` a regular package import. |
@@ -1083,7 +1083,7 @@ casegate report <run.json> [--format md|json] [--out FILE]
 casegate --version
 ```
 
-- `app = typer.Typer(no_args_is_help=True)`; `@app.callback()` has an eager `--version` option that prints `__version__` (`0.1.0`) alone on one line and exits 0.
+- `app = typer.Typer(no_args_is_help=True)`; `@app.callback()` has an eager `--version` option that prints `__version__` (`0.1.1`) alone on one line and exits 0.
 - `run` exit codes: 0 (even with failing cases; the gate decides), 2 on `SuiteError`, 130 on Ctrl-C. `run` catches `SuiteError` from `load_suite`, `build_target`, `build_judge` (AnthropicJudge without the extra or key, OpenAICompatJudge without a key) and `run_suite`, prints one error per line and exits 2.
 - `run` builds `Cache()` unless `--no-cache` is given (from M2; in M1 `run` always passes `cache=None`, accepts `--no-cache` with no effect, and prints `cache off`).
 - `run` builds the judge only when needed (§6), passes `--tag` values to `run_suite(tags=...)`, and awaits `judge.aclose()` afterwards. `run_suite` copies `suite.must_pass_tags` into `Run.filters["must_pass_tags"]`.

@@ -6,6 +6,6 @@ and re-exports the three errors that user code (targets, suites) may raise or ca
 
 from casegate.errors import JudgeError, RetryableError, SuiteError
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["JudgeError", "RetryableError", "SuiteError", "__version__"]

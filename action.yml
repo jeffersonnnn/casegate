@@ -49,7 +49,7 @@ inputs:
     default: "true"
   casegate-source:
     description: >-
-      Requirement used verbatim for casegate, with the extra, e.g. casegate[anthropic]==0.1.0.
+      Requirement used verbatim for casegate, with the extra, e.g. casegate[anthropic]==0.1.1.
       Empty installs from the action's own checkout.
     required: false
     default: ""

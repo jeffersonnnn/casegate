@@ -8,7 +8,7 @@
 | Lines | What happens | Why it is done this way |
 |---|---|---|
 | `src/casegate/__init__.py:7` | re-exports three errors | targets and suites need them; internal errors stay internal |
-| `src/casegate/__init__.py:9` | sets `__version__ = "0.1.0"` | one source for the wheel and the CLI, so they cannot disagree |
+| `src/casegate/__init__.py:9` | sets `__version__ = "0.1.1"` | one source for the wheel and the CLI, so they cannot disagree |
 
 ## Trade-off
 The version could come from git tags (hatch-vcs). A literal string is simpler to read and to test, but a release must change it by hand.

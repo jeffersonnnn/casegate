@@ -1,6 +1,6 @@
 # 0009 Key values are redacted from run data, and a leaked key is an error
 
-Status: proposed (2026-12-29)
+Status: accepted (2026-12-29)
 
 ## Context
 casegate saves text it does not control: agent output, tool results and exception messages. The Action uploads the run file as an artifact and posts part of it as a PR comment. GitHub masks secrets in job logs, but not in those two. An agent that prints its environment, a service that echoes its request headers, or a judge key saved with a line break each put the full key in those files.

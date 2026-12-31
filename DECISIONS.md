@@ -13,3 +13,4 @@ Index of the architecture decision records. The full text of each is in `docs/ad
 | [0007](docs/adr/0007-design-direction-lab-instrument.md) | Design direction A, "Lab instrument" | Dark, one signal colour, monospace; B and C rejected. |
 | [0008](docs/adr/0008-baseline-from-base-branch.md) | The PR gate reads the baseline from the base branch | A PR cannot lower its own bar; baseline edits need the `baseline-update` label. |
 | [0009](docs/adr/0009-redact-keys-from-run-data.md) | Key values are redacted from run data, and a leaked key is an error | A key an agent prints cannot reach the artifact or the PR comment, and it blocks the gate. |
+| [0010](docs/adr/0010-gate-in-its-own-job.md) | The gate runs in its own job, away from the agent | The agent cannot reach the token that writes to the PR, or the baseline it is judged by. |

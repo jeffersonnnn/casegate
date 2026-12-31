@@ -129,16 +129,16 @@ One request end to end: `casegate run evals --repeat 5`, then `casegate gate` on
 **Check:** what did the gate do on the baseline against itself, and on a copy with 3 cases flipped to fail? (FACTS.md §8: exit 0 and exit 1)
 
 ### Stop 15: the sticky PR comment
-`action.yml:128-146` `Post or edit the PR comment`
+`action.yml:142-160` `Post or edit the PR comment`
 **What:** on a pull request, the action looks for an earlier comment by `github-actions[bot]` whose body holds the marker `<!-- casegate-gate -->`; it edits that comment with PATCH, or posts a new one with POST when there is none.
-**Why:** one comment that changes in place gives the reviewer the current verdict without a stack of old ones. The marker is the first line of the body that `gate` writes (`src/casegate/gate.py:184-191` `write_comment`). A failed call only prints a notice, because the job summary already holds the table; the step exit code does not decide the check. The last step does (`action.yml:148-158` `Result`): it exits with the gate exit code and counts an empty code as 1, so it fails closed.
+**Why:** one comment that changes in place gives the reviewer the current verdict without a stack of old ones. The marker is the first line of the body that `gate` writes (`src/casegate/gate.py:184-191` `write_comment`). A failed call only prints a notice, because the job summary already holds the table; the step exit code does not decide the check. The last step does (`action.yml:162-172` `Result`): it exits with the gate exit code and counts an empty code as 1, so it fails closed.
 **Say it like this:** "The action finds its own comment by a hidden marker and edits it, so every push updates one comment, and the check result comes from the gate exit code."
 **Check:** why does the search also check `user.login`, and not only the marker? (A user could paste the marker into their own comment; the bot cannot edit it.) Is the edit-in-place behaviour observed on a real PR yet? (No: OPEN-2 in SPEC §20; the demo PR is a human step.)
 
 ### Stop 16: baseline from the base branch
-`.github/workflows/eval-gate.yml:51-56` `Read the baseline from the base branch`
-**What:** on a pull request, the workflow reads `evals/baseline.json` from the base branch with `git show "origin/$BASE_REF:evals/baseline.json"` and passes that copy to the action as `baseline` (`.github/workflows/eval-gate.yml:78`).
-**Why:** a PR must not lower its own bar (`docs/adr/0008-baseline-from-base-branch.md`). For the same reason the PR cannot change three other inputs: a PR that edits `evals/baseline.json` fails without the label `baseline-update` (`.github/workflows/eval-gate.yml:58-69`), and `max-drop: "0.08"` and `must-pass-tag: adversarial` are literals, not read from PR files (`.github/workflows/eval-gate.yml:79-82`). Checkout keeps the token out of `.git/config`, because the suite runs PR code with the API key (`.github/workflows/eval-gate.yml:48-49`).
+`.github/workflows/eval-gate.yml:100-105` `Read the baseline from the base branch`
+**What:** on a pull request, the workflow reads `evals/baseline.json` from the base branch with `git show "origin/$BASE_REF:evals/baseline.json"` and passes that copy to the action as `baseline` (`.github/workflows/eval-gate.yml:119`).
+**Why:** a PR must not lower its own bar (`docs/adr/0008-baseline-from-base-branch.md`). For the same reason the PR cannot change three other inputs: a PR that edits `evals/baseline.json` fails without the label `baseline-update` (`.github/workflows/eval-gate.yml:55-66`), and `max-drop: "0.08"` and `must-pass-tag: adversarial` are literals, not read from PR files (`.github/workflows/eval-gate.yml:120-123`). Checkout keeps the token out of `.git/config`, because the suite runs PR code with the API key (`.github/workflows/eval-gate.yml:51-52`).
 **Say it like this:** "The bar comes from main, not from the PR: the baseline is read from the base branch, the tolerance and the must-pass tag are literals, and a baseline change needs a label."
 **Check:** what can a same-repo PR still change to pass the gate? (`eval-gate.yml` itself and `action.yml`; branch protection with CODEOWNERS is out of scope, SPEC §18.3 Known limit.)
 

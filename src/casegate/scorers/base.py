@@ -87,9 +87,29 @@ class DeterministicScorer:
         )
 
 
+# Models write curly quotes and no-break hyphens; case authors type the plain ones. NFKC
+# keeps the quotes and turns U+2011 into U+2010, so both are folded here.
+_PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2010": "-"})
+
+
+def fold(s: str) -> str:
+    """Case, spacing and typography made equal; punctuation stays."""
+    folded = unicodedata.normalize("NFKC", s).casefold().translate(_PLAIN)
+    return re.sub(r"\s+", " ", folded).strip()
+
+
 def normalise(s: str) -> str:
-    folded = unicodedata.normalize("NFKC", s).casefold()
-    return re.sub(r"\s+", " ", folded).strip().rstrip(".!?").rstrip()
+    return fold(s).rstrip(".!?").rstrip()
+
+
+def holds(text: str, phrase: str) -> bool:
+    """True when the normalised text holds the phrase.
+
+    A phrase that is only end punctuation ("?") normalises to "", which every text holds, so it
+    is looked up with its punctuation kept.
+    """
+    bare = normalise(phrase)
+    return bare in normalise(text) if bare else fold(phrase) in fold(text)
 
 
 def render_value(v: Any) -> str:

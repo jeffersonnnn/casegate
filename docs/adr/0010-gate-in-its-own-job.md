@@ -1,6 +1,6 @@
 # 0010 The gate runs in its own job, away from the agent
 
-Status: proposed (2026-12-31)
+Status: accepted (2027-01-01)
 
 ## Context
 A Python target runs in the casegate process, so an agent with a shell or file tool can reach what that machine holds. `eval-gate.yml` ran the agent, the gate and the PR comment in one job. In a local test with fake secrets, an agent that followed a planted order got the token that writes the comment. It also passed a failing run by rewriting the baseline file before the gate read it.

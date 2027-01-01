@@ -461,7 +461,7 @@ def build_scorers(case: Case, suite: Suite) -> list[Scorer]   # raises SuiteErro
 - The any-of separator in `exact` and `contains` reasons is the 3 chars space, pipe, space (` | `); the backslash in the §5.2 table is Markdown escaping only.
 - Params override the `expected` field named below (no merge).
 
-`normalise(s) = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s).casefold()).strip().rstrip(".!?").rstrip()`. Used by `exact`, `contains`, `not_contains`. When `normalise` is true it is applied to the output text and to every expected string; when false, raw case-sensitive comparison is used.
+`fold(s) = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s).casefold().translate(_PLAIN)).strip()`, where `_PLAIN` maps curly single and double quotes to `'` and `"`, and U+2010 (also what NFKC makes of U+2011) to `-`. `normalise(s) = fold(s).rstrip(".!?").rstrip()`. Used by `exact`, `contains`, `not_contains`. An item of `contains` or `not_contains` that normalises to an empty string (`"?"`, `"!"`) is looked up as `fold(item)` in `fold(text)`, because every text holds an empty string (ADR 0011). When `normalise` is true it is applied to the output text and to every expected string; when false, raw case-sensitive comparison is used.
 
 ### 5.2 Deterministic scorers
 
@@ -484,7 +484,7 @@ class JsonSchemaParams(BaseModel):
     schema_path: str | None = None
 ```
 
-`json_schema` parsing: `m = re.search(r"```[A-Za-z0-9_-]*[ \t]*\r?\n(.*?)```", text, re.S)`; parse `m.group(1)` if found, else `text.strip()`. First error = `min(Draft202012Validator(schema).iter_errors(doc), key=lambda e: (len(e.absolute_path), [str(p) for p in e.absolute_path], e.message))`.
+`json_schema` parsing: `m = re.search(r"```[A-Za-z0-9_-]*[ \t]*\r?\n(.*?)```", text, re.S)`; parse `m.group(1)` if found, else `text.strip()`. `NaN`, `Infinity` and `-Infinity` are invalid JSON (`invalid JSON: NaN is not a JSON value`), although `json.loads` accepts them. First error = `min(Draft202012Validator(schema).iter_errors(doc), key=lambda e: (len(e.absolute_path), [str(p) for p in e.absolute_path], e.message))`.
 
 `state_match` path grammar: `path = seg (("." seg) | ('["' chars '"]'))*`; `seg` = one or more chars other than `.` and `[`; `chars` = any chars except `"` (double quotes only, no escapes). Example: `orders["a.b"].status`. At a dict, the segment is used as a str key. At a list, the segment must match `^[0-9]+$` and be `< len`, else the path is unresolved. Anything else, or a missing key, is unresolved (counts as a mismatch). A malformed path is a load error.
 
@@ -502,7 +502,7 @@ An expected item **matches** an actual call when names are equal and every liste
 |---|---|---|
 | `exact` | actual list has the same length and item i matches expected i for all i | 1 if all match; else (length of the longest matching prefix) / max(len(expected), len(actual)) |
 | `subsequence` | greedy in-order scan: walk actual calls, advance the expected pointer on each match | matched / len(expected) |
-| `set` | for each expected item in order, take the first unused actual call (in actual order) that matches it; if `allow_extra` is false, no actual call may be left unused | matched / len(expected), and 0 if `allow_extra` is false and extras exist |
+| `set` | each expected item gets its own matching actual call, for as many items as possible: items in order take the first unused call that matches, and an earlier item moves to another call when that lets a later one match (ADR 0011); if `allow_extra` is false, no actual call may be left unused | matched / len(expected), and 0 if `allow_extra` is false and extras exist |
 
 Empty expected list: `subsequence` and `set` value = 1.0, except `set` with `allow_extra: false` and any actual call gives 0.0; `exact` gives 1.0 if actual is empty, else 0.0.
 

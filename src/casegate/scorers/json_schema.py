@@ -65,6 +65,12 @@ def extract_json_text(text: str) -> str:
     return m.group(1) if m else text.strip()
 
 
+def _not_json(name: str) -> Any:
+    # json.loads accepts NaN, Infinity and -Infinity; JSON has no such values, and a strict
+    # parser in the program that reads the reply would reject it.
+    raise ValueError(f"{name} is not a JSON value")
+
+
 class JsonSchemaScorer(DeterministicScorer):
     type: ClassVar[str] = "json_schema"
     Params: ClassVar[builtins.type[BaseModel]] = JsonSchemaParams
@@ -90,8 +96,8 @@ class JsonSchemaScorer(DeterministicScorer):
         if schema is None:
             raise ValueError("json_schema: schema not resolved; build the scorer with check()")
         try:
-            doc = json.loads(extract_json_text(output.text))
-        except json.JSONDecodeError as exc:
+            doc = json.loads(extract_json_text(output.text), parse_constant=_not_json)
+        except ValueError as exc:
             return self.make_score(0.0, f"invalid JSON: {exc}")
         errors = list(Draft202012Validator(schema).iter_errors(doc))
         if not errors:

@@ -73,9 +73,9 @@ One request end to end: `casegate run evals --repeat 5`, then `casegate gate` on
 **Check:** why does the client have `max_retries=0`?
 
 ### Stop 8: tool_trajectory scoring
-`src/casegate/scorers/tool_trajectory.py:122-130` `subsequence`
+`src/casegate/scorers/tool_trajectory.py:152-160` `subsequence`
 **What:** compares the tools the target called with the expected tools in `exact`, `subsequence` or `set` mode; in subsequence mode it walks the actual calls once and advances a pointer on each match.
-**Why:** an agent can give a good reply after it skipped a required lookup; the trajectory catches that. A forbidden tool call sets the value to 0 in every mode (`src/casegate/scorers/tool_trajectory.py:151-153`).
+**Why:** an agent can give a good reply after it skipped a required lookup; the trajectory catches that. A forbidden tool call sets the value to 0 in every mode (`src/casegate/scorers/tool_trajectory.py:175-177`).
 **Say it like this:** "I grade what the agent did, not only what it said: the expected tools must appear in order, extra calls are allowed, and a forbidden call is an automatic zero."
 **Check:** with expected `[get_account, get_order]` and actual `get_order, get_account, get_order`, what is the value?
 

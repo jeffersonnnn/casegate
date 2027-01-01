@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import builtins
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, ClassVar, Literal, cast
 
@@ -74,6 +75,35 @@ def _matches(spec: ToolSpec, parsed: dict[str, Matcher], call: ToolCall) -> bool
     return all(arg in call.args and m.match(call.args[arg], True) for arg, m in parsed.items())
 
 
+def _pair(n_specs: int, n_calls: int, hit: Callable[[int, int], bool]) -> list[int | None]:
+    """Give each expected item its own call, as many items as possible; None = no call left.
+
+    An item takes the first free call that fits. When none is free, an earlier item moves to
+    another call if it can, so a loose item never takes the only call a strict item fits.
+    """
+    owner: list[int | None] = [None] * n_calls
+
+    def place(i: int, seen: set[int]) -> bool:
+        fits = [j for j in range(n_calls) if j not in seen and hit(i, j)]
+        for j in sorted(fits, key=lambda j: owner[j] is not None):  # free calls first
+            if j in seen:
+                continue
+            seen.add(j)
+            held = owner[j]
+            if held is None or place(held, seen):
+                owner[j] = i
+                return True
+        return False
+
+    for i in range(n_specs):
+        place(i, set())
+    got: list[int | None] = [None] * n_specs
+    for j, held in enumerate(owner):
+        if held is not None:
+            got[held] = j
+    return got
+
+
 class ToolTrajectoryScorer(DeterministicScorer):
     type: ClassVar[str] = "tool_trajectory"
     Params: ClassVar[builtins.type[BaseModel]] = ToolTrajectoryParams
@@ -129,16 +159,10 @@ class ToolTrajectoryScorer(DeterministicScorer):
             if matched < len(specs):
                 problem += f"; first unmatched: {rendered[matched]}"
         else:
-            used = [False] * len(actual)
-            missing = []
-            for i in range(len(specs)):
-                j = next((j for j, c in enumerate(actual) if not used[j] and hit(i, c)), None)
-                if j is None:
-                    missing.append(rendered[i])
-                else:
-                    used[j] = True
+            got = _pair(len(specs), len(actual), lambda i, j: hit(i, actual[j]))
+            missing = [rendered[i] for i, j in enumerate(got) if j is None]
             matched = len(specs) - len(missing)
-            extra = [c.name for c, u in zip(actual, used, strict=True) if not u]
+            extra = [c.name for j, c in enumerate(actual) if j not in got]
             value = matched / len(specs) if specs else 1.0
             if not p.allow_extra and extra:
                 value = 0.0

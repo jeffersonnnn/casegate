@@ -15,7 +15,7 @@ from typing import ClassVar, cast
 from pydantic import BaseModel, ConfigDict
 
 from casegate.models import Case, Output, Score
-from casegate.scorers.base import DeterministicScorer, ScoreContext, from_expected, normalise
+from casegate.scorers.base import DeterministicScorer, ScoreContext, from_expected, holds
 from casegate.scorers.base import render_value as rv
 
 
@@ -72,12 +72,11 @@ class ContainsScorer(DeterministicScorer):
         items, errors = resolve_items(self.type, ContainsParams, p.items, case)
         if errors:
             raise ValueError(errors[0])
-        prep = normalise if p.normalise else str
-        text = prep(output.text)
+        found = holds if p.normalise else str.__contains__
         missing = []
         for item in items:
             group = [item] if isinstance(item, str) else item
-            if not any(prep(s) in text for s in group):
+            if not any(found(output.text, s) for s in group):
                 missing.append(item)
         value = (len(items) - len(missing)) / len(items)
         problem = "missing: " + ", ".join(_render_item(m) for m in missing)
@@ -98,8 +97,7 @@ class NotContainsScorer(DeterministicScorer):
         items, errors = resolve_items(self.type, NotContainsParams, p.items, case)
         if errors:
             raise ValueError(errors[0])
-        prep = normalise if p.normalise else str
-        text = prep(output.text)
-        found = [s for s in items if isinstance(s, str) and prep(s) in text]
-        value = 0.0 if found else 1.0
-        return self.make_score(value, "found banned: " + ", ".join(rv(s) for s in found))
+        found = holds if p.normalise else str.__contains__
+        banned = [s for s in items if isinstance(s, str) and found(output.text, s)]
+        value = 0.0 if banned else 1.0
+        return self.make_score(value, "found banned: " + ", ".join(rv(s) for s in banned))

@@ -1,6 +1,6 @@
 # 0011 Probe the graders with near misses
 
-Status: proposed (2027-01-01)
+Status: accepted (2027-01-01)
 
 ## Context
 The unit tests check that each grader does what SPEC.md says. They do not check that what SPEC.md says is right. 34 probes, made up outputs with a known right score, were run against the six graders that need no judge. 24 scored correctly. The 10 wrong ones had five causes.

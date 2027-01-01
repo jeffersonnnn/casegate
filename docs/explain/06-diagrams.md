@@ -25,18 +25,20 @@ Whiteboard: draw left to right. Cases in, runner in the middle with two cylinder
 ```mermaid
 sequenceDiagram
   participant PR as Pull request
-  participant WF as eval-gate workflow
+  participant RJ as run job (API key)
+  participant WF as eval-gate job (PR token)
   participant CG as casegate
   participant M as main branch
-  PR->>WF: push
+  PR->>RJ: push
+  RJ->>CG: run evals --repeat 5
+  CG-->>RJ: run.json
+  RJ->>WF: run.json as an artifact
   WF->>M: read evals/baseline.json
-  WF->>CG: run evals --repeat 5
-  CG-->>WF: run.json
   WF->>CG: gate --baseline --run
   CG-->>WF: exit 0/1 + comment.md
   WF->>PR: create or edit the sticky comment
 ```
-Whiteboard: four lifelines; the key arrow is the baseline read from main, not from the PR.
+Whiteboard: five lifelines; the key arrow is the baseline read from main, not from the PR.
 
 ## Case status
 

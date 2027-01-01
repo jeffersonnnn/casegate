@@ -15,7 +15,7 @@ casegate is a small Python library, CLI and GitHub Action for LLM evals. It runs
 ## 10 minutes
 
 1. **Architecture (2 min):** draw the diagram in `06-diagrams.md`: cases in, the runner with two caches, the run JSON, then the three readers of a run: report, compare and gate, calibrate.
-2. **One request (4 min):** walk `01-tour.md`, stops 1 to 14 for `casegate run` and `gate`, then stops 15 and 16 for CI: the sticky comment edited in place (`action.yml:128-146`) and the baseline read from the base branch (`.github/workflows/eval-gate.yml:51-56`).
+2. **One request (4 min):** walk `01-tour.md`, stops 1 to 14 for `casegate run` and `gate`, then stops 15 and 16 for CI: the sticky comment edited in place (`action.yml:142-160`) and the baseline read from the base branch (`.github/workflows/eval-gate.yml:100-105`).
 3. **Trajectory over final answer (1 min):** an agent can say the right words without the lookup; `tool_trajectory` and `state_match` catch it (`05-drill.md` question 25).
 4. **Tolerance from variance (1 min):** the std across 5 repeats is 0.037, so `max_drop` is 0.08, not a picked 0.03 (`evals/baseline.json` `summary.pass_rate_std`, `evals/tolerance.json` `max_drop`).
 5. **The judge disagreement (1 min):** the judge passed a hedged reply (FACTS.md §4.2); the prompt fix, and `calibrate` to measure agreement with a person (`01-tour.md` stop 17). The real kappa is 0.91 on 60 labels (`evals/calibration.json`). Say at once that 15 of the replies were written to be clearly wrong.

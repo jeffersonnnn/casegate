@@ -176,6 +176,12 @@ The comment on the demo pull request, after the push that removed the lookup rul
 
 ![casegate gate comment on a pull request: BLOCKED](docs/assets/pr-comment-blocked.png)
 
+### Keep the PR token away from the agent
+
+A Python target runs on the same machine as casegate, so an agent with a shell or file tool can reach what that job holds. From the first release after 0.1.1, the Action can gate a saved run in a second job, on a machine the agent never touched (ADR 0010). Set `gate: false` in the job that runs the suite and give it `contents: read` only. In the second job, download the artifact `casegate-run` and pass it as `run-file`. This repo's `eval-gate.yml` works this way.
+
+The agent can still reach its own API key and the expected answers, and can forge its own run file. Give it a separate key with a spend limit, or use an HTTP target on another machine.
+
 ### Keys in run data
 
 GitHub masks secrets in job logs, but not in artifacts or PR comments. So casegate replaces key values with `[redacted:NAME]` before it caches, scores or saves anything (ADR 0009). When an agent prints a key, that repeat is an error named `SecretLeak`, and the default `--max-errors 0` blocks the pull request. It finds exact values of variables named like a secret, the judge key and the target's auth headers. It does not find a key that the agent encodes first.

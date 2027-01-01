@@ -47,6 +47,12 @@ inputs:
     description: When false, run the suite and upload the run, but do not gate or comment.
     required: false
     default: "true"
+  run-file:
+    description: >-
+      Gate this saved run JSON and do not run the suite. Use it in a second job, so the job that
+      runs the agent holds no token that can write to the pull request (ADR 0010).
+    required: false
+    default: ""
   casegate-source:
     description: >-
       Requirement used verbatim for casegate, with the extra, e.g. casegate[anthropic]==0.1.1.
@@ -70,6 +76,9 @@ runs:
   steps:
     - name: Set up uv
       uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        # The agent's job can write to the uv cache, so the job that gates its run never restores it.
+        enable-cache: ${{ inputs.run-file == '' && 'auto' || 'false' }}
 
     - name: Run the suite
       id: run
@@ -80,13 +89,18 @@ runs:
         SUITE: ${{ inputs.suite }}
         REPEAT: ${{ inputs.repeat }}
         CONC: ${{ inputs.concurrency }}
+        RUN_FILE: ${{ inputs.run-file }}
       run: |
         if [ -z "$SRC" ]; then SPEC_REQ="casegate[anthropic] @ ${GITHUB_ACTION_PATH}"; else SPEC_REQ="$SRC"; fi
         # A newline would let the value write a second, forged key into GITHUB_OUTPUT.
         case "$SPEC_REQ" in *$'\n'*|*$'\r'*) echo "::error::casegate: casegate-source must be one line"; exit 1 ;; esac
         echo "spec_req=$SPEC_REQ" >> "$GITHUB_OUTPUT"
         set +e
-        uv run --no-project --with "$SPEC_REQ" casegate run "$SUITE" --repeat "$REPEAT" --concurrency "$CONC" --out "$RUNNER_TEMP/casegate-run.json" --plain
+        if [ -n "$RUN_FILE" ]; then
+          cp -- "$RUN_FILE" "$RUNNER_TEMP/casegate-run.json"
+        else
+          uv run --no-project --with "$SPEC_REQ" casegate run "$SUITE" --repeat "$REPEAT" --concurrency "$CONC" --out "$RUNNER_TEMP/casegate-run.json" --plain
+        fi
         RUN_EXIT=$?
         echo "run_exit=$RUN_EXIT" >> "$GITHUB_OUTPUT"
         echo "run-file=$RUNNER_TEMP/casegate-run.json" >> "$GITHUB_OUTPUT"
